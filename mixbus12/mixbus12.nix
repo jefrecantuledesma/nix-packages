@@ -22,11 +22,11 @@
 
 stdenv.mkDerivation rec {
   pname = "harrison-mixbus";
-  version = "12.1.0";
+  version = "12.1.21";
 
   src = fetchurl {
     url = "https://eu1.download.solidstatelogic.com/Mixbus%2012/Mixbus-${version}-x86_64.tar";
-    hash = "sha256-GHXI2TxOqA7jJmZHveDSeEVoGhJ2l7Nscmq7SsX9vzw=";
+    hash = "sha256-NwX9DDfJdFQiFcKXfng+OXx2AaxzE85S9jEShmxxlaI=";
   };
 
   nativeBuildInputs = [
