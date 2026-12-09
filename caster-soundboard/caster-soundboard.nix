@@ -7,11 +7,14 @@
 , ffmpeg
 , pulseaudio
 , systemd
+, wrapGAppsHook3
+, gtk3
+, gsettings-desktop-schemas
 , fetchFromGitHub
 }:
 
 stdenv.mkDerivation rec {
-  pname = "Caster Soundboard";
+  pname = "caster-soundboard";
   version = "2.2.0";
 
   src = fetchFromGitHub {
@@ -26,6 +29,7 @@ stdenv.mkDerivation rec {
     ninja
     pkg-config
     qt6.wrapQtAppsHook
+    wrapGAppsHook3
   ];
 
   buildInputs = [
@@ -33,6 +37,9 @@ stdenv.mkDerivation rec {
     qt6.qtdeclarative
     qt6.qtmultimedia
     qt6.qtwayland
+    # Qt's GTK3 platform theme (native file dialogs) needs GSettings schemas
+    gtk3
+    gsettings-desktop-schemas
   ];
 
   cmakeFlags = [
@@ -44,6 +51,13 @@ stdenv.mkDerivation rec {
   qtWrapperArgs = [
     "--suffix PATH : ${lib.makeBinPath [ ffmpeg pulseaudio systemd ]}"
   ];
+
+  # Wrap only once: fold the GApps environment (XDG_DATA_DIRS with GSettings
+  # schemas, GIO modules, etc.) into the Qt wrapper instead of double-wrapping.
+  dontWrapGApps = true;
+  preFixup = ''
+    qtWrapperArgs+=("''${gappsWrapperArgs[@]}")
+  '';
 
   meta = with lib; {
     description = "A touch-first soundboard for hot-keying and playing audio sound effects and music tracks";
